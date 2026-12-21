@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#222222">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>系統選單</title>
+<style>
+  :root {
+    --header-bg: #222222;
+    --content-bg: #00ff00;
+    --text: #ffffff;
+    --greet: #ff0000;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--header-bg);
+    font-family: -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Heiti TC", sans-serif;
+    -webkit-text-size-adjust: 100%;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* 全螢幕:無外距,只避開手機系統列(瀏海/小白條) */
+  .app {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    background: var(--header-bg);
+  }
+
+  /* 所有文字:置中、不換行,字級由 JS 自動調整 */
+  .fit {
+    width: 100%;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    line-height: 1.25;
+  }
+  .fit .in {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .4em;
+    white-space: nowrap;
+  }
+
+  /* 標題列:左右各半,各自置中 */
+  .header {
+    flex: 0 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    padding: 1.5vw 0;
+    background: var(--header-bg);
+    color: var(--text);
+  }
+  .header .logo-small { height: 1.5em; width: auto; display: block; pointer-events: none; }
+
+  .content {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--content-bg);
+    color: #000;
+  }
+  .content > * { flex: 0 0 auto; }
+  .big { font-family: Arial, Helvetica, "Helvetica Neue", sans-serif; line-height: 1.05; }
+  .now { padding: 1vw 0; }
+
+  /* 按鈕區:滿版、無外距 */
+  .btns { display: flex; flex-direction: column; gap: 3vw; margin: 3vw 0 0; }
+
+  .btn {
+    appearance: none;
+    -webkit-appearance: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    outline: none;
+    width: 100%;
+    height: 14vw;
+    padding: 0 2vw;
+    background: var(--btn-bg, #99ff99);
+    color: #000;
+    font-family: inherit;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+  }
+  .btn .fit { width: auto; max-width: 100%; }
+  .btn .dot {
+    flex: 0 0 auto;
+    width: 1.3em;
+    height: 1.3em;
+    border-radius: 50%;
+    border: .08em solid #000;
+  }
+  .btn .dot.green { background: #00dd00; }
+  .btn .dot.red   { background: #ff0000; }
+
+  /* Android:Material 風格,點擊波紋 */
+  .btn.android .ripple {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, .18);
+    transform: scale(0);
+    animation: ripple .5s ease-out forwards;
+    pointer-events: none;
+  }
+  @keyframes ripple { to { transform: scale(1); opacity: 0; } }
+
+  /* iOS:按下變半透明 */
+  .btn.ios { transition: opacity .12s; }
+  .btn.ios:active { opacity: .55; }
+
+  /* 圖片區(藍框位置):吃掉剩餘空間,圖片等比縮放 */
+  .pic { flex: 1 1 0; min-height: 0; position: relative; margin: 2vw 0; pointer-events: none; }
+  .pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
+
+  /* 資訊區(黃框位置) */
+  .info { padding-bottom: 1vw; }
+  .greet { color: var(--greet); }
+
+  .desktop-notice { display: none; }
+  @media (min-width: 821px) and (hover: hover) and (pointer: fine) {
+    .app { display: none; }
+    .desktop-notice {
+      position: fixed; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: #111; color: #fff; font-size: 20px; text-align: center; padding: 24px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header class="header">
+    <div class="fit" data-fs="5.4" data-group="h"><span class="in"><img class="logo-small" src="logo1.png" alt=""><span id="headerTitle"></span></span></div>
+    <div class="fit" data-fs="5.4" data-group="h"><span class="in" id="menuTitle"></span></div>
+  </header>
+
+  <main class="content" id="content">
+    <div class="fit" data-fs="5.2" id="status"><span class="in"></span></div>
+    <div class="fit big" data-fs="34" id="appText"><span class="in"></span></div>
+    <div class="fit now" data-fs="6.5" id="now"><span class="in">--/-- --:--:--</span></div>
+
+    <div class="btns" id="buttonArea"></div>
+
+    <div class="pic"><img src="logo1.png" alt=""></div>
+
+    <div class="info">
+      <div class="fit" data-fs="5" id="lockTime"><span class="in"></span></div>
+      <div class="fit" data-fs="5" id="profile"><span class="in"></span></div>
+      <div class="fit greet" data-fs="5" id="greeting"><span class="in"></span></div>
+    </div>
+  </main>
+</div>
+
+<div class="desktop-notice" id="notice"></div>
+
+<script src="config.js"></script>
+<script>
+(function () {
+  'use strict';
+  var T = window.APP_TEXT;
+  function $(id) { return document.getElementById(id); }
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+  function stamp(d) {   // 月/日 時:分:秒
+    return pad(d.getMonth() + 1) + '/' + pad(d.getDate()) + ' ' +
+           pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+  }
+
+  /* ===== 文字自動縮放:單行不換行,超出就縮小;同 data-group 的取最小字級 ===== */
+  function fitAll() {
+    var els = document.querySelectorAll('.fit'), groups = {}, i;
+    for (i = 0; i < els.length; i++) {
+      var el = els[i], inner = el.firstElementChild;
+      var base = parseFloat(el.getAttribute('data-fs')) * window.innerWidth / 100;
+      el.style.fontSize = base + 'px';
+      var cs = getComputedStyle(el.parentElement.classList.contains('btn') ? el.parentElement : el);
+      var pad = el.parentElement.classList.contains('btn')
+        ? parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) : 0;
+      var max = (el.parentElement.classList.contains('btn') ? el.parentElement.clientWidth : el.clientWidth) - pad;
+      var w = inner.getBoundingClientRect().width;
+      var fs = (max > 0 && w > max) ? base * max / w * 0.97 : base;
+      el.__fs = fs;
+      var g = el.getAttribute('data-group');
+      if (g) groups[g] = Math.min(groups[g] || fs, fs);
+    }
+    for (i = 0; i < els.length; i++) {
+      var g2 = els[i].getAttribute('data-group');
+      els[i].style.fontSize = (g2 ? groups[g2] : els[i].__fs) + 'px';
+    }
+  }
+
+  /* ===== 時間:紅框即時時間;黃框上鎖時間 ===== */
+  var lockedAt = new Date();
+  function showLock() { $('lockTime').firstElementChild.textContent = T.lockTimeLabel + stamp(lockedAt); }
+  function tick() {
+    $('now').firstElementChild.textContent = stamp(new Date());
+    setTimeout(tick, 1000 - (Date.now() % 1000) + 5);
+  }
+
+  /* ===== 背景切換:綠(已上鎖) → 黃 → 紅 ===== */
+  var STATES = [
+    { bg: '#00ff00', btn: '#99ff99', greet: '#ff0000', status: 'greenStatus',  app: 'greenApp'  },
+    { bg: '#ffff00', btn: '#ffff99', greet: '#ff0000', status: 'yellowStatus', app: 'yellowApp' },
+    { bg: '#ff0000', btn: '#ff9999', greet: '#990000', status: 'redStatus',    app: 'redApp'    }
+  ];
+  var idx = 0, content = $('content');
+
+  function render() {
+    var st = STATES[idx];
+    content.style.background = st.bg;
+    content.style.setProperty('--btn-bg', st.btn);
+    content.style.setProperty('--greet', st.greet);   // 紅色背景時改深紅,避免字消失
+    $('headerTitle').textContent = T.headerTitle;
+    $('menuTitle').textContent = T.menuTitle;
+    document.title = T.menuTitle;
+    $('notice').textContent = T.desktopNotice;
+    $('status').firstElementChild.textContent = T[st.status];
+    $('appText').firstElementChild.textContent = T[st.app];
+    $('profile').firstElementChild.textContent = T.profile;
+    $('greeting').firstElementChild.textContent = T.greeting;
+    labels[0].textContent = T.btn1;
+    labels[1].textContent = T.btn2;
+    showLock();
+    fitAll();
+  }
+
+  content.addEventListener('click', function (e) {
+    if (e.target.closest('.btn')) return;
+    idx = (idx + 1) % STATES.length;
+    if (idx === 0) lockedAt = new Date();   // 回到「已上鎖」時更新上鎖時間
+    render();
+  });
+
+  /* ===== 偵測 Android / iOS,套用對應按鈕樣式 ===== */
+  function detectOS() {
+    var q = /[?&]os=(ios|android)/i.exec(location.search);   // 測試:?os=ios / ?os=android
+    if (q) return q[1].toLowerCase();
+    var ua = navigator.userAgent || '';
+    if (/Android/i.test(ua)) return 'android';
+    if (/iPhone|iPad|iPod/i.test(ua)) return 'ios';
+    if (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) return 'ios';
+    return 'android';
+  }
+
+  var BUTTONS = [
+    { dot: 'green', onClick: function () { /* TODO: 按鈕一動作 */ } },
+    { dot: 'red',   onClick: function () { /* TODO: 按鈕二動作 */ } }
+  ];
+  var os = detectOS(), area = $('buttonArea'), labels = [];
+
+  BUTTONS.forEach(function (cfg) {
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn ' + os;
+    btn.innerHTML = '<div class="fit" data-fs="5.6"><span class="in"><span class="dot ' + cfg.dot + '"></span><span class="label"></span></span></div>';
+    labels.push(btn.querySelector('.label'));
+    btn.addEventListener('click', function (e) {
+      if (os === 'android') {
+        var r = btn.getBoundingClientRect(), size = Math.max(r.width, r.height) * 2;
+        var rp = document.createElement('span');
+        rp.className = 'ripple';
+        rp.style.width = rp.style.height = size + 'px';
+        rp.style.left = (e.clientX - r.left - size / 2) + 'px';
+        rp.style.top  = (e.clientY - r.top  - size / 2) + 'px';
+        btn.appendChild(rp);
+        setTimeout(function () { rp.remove(); }, 550);
+      }
+      cfg.onClick && cfg.onClick();
+    });
+    area.appendChild(btn);
+  });
+
+  window.addEventListener('resize', fitAll);
+  window.addEventListener('orientationchange', fitAll);
+  render();
+  tick();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAll);
+})();
+</script>
+</body>
+</html>

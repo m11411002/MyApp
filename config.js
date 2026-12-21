@@ -1,0 +1,21 @@
+/* 全站文字設定(固定文字,不提供編輯) */
+window.APP_TEXT = {
+  headerTitle: '模板樣式App',
+  menuTitle:   '系統選單',
+
+  greenStatus:  '已上鎖，可進入APP',
+  greenApp:     'APP',
+  yellowStatus: '解鎖中，尚無定位資訊...',
+  yellowApp:    '解鎖中',
+  redStatus:    '未上鎖，不得進入管制區域',
+  redApp:       '未上鎖',
+
+  btn1: '按鈕一',
+  btn2: '按鈕二',
+
+  lockTimeLabel: '上鎖時間：',
+  profile:       '設定檔：Vun(null)',
+  greeting:      '你好呀~',
+
+  desktopNotice: '此頁面僅支援手機瀏覽,請使用手機開啟。'
+};
