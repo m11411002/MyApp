@@ -112,7 +112,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: calc(var(--u) * 28);
+    font-size: calc(var(--u) * 33);
     color: #000;
     white-space: nowrap;
   }
@@ -130,11 +130,17 @@
     justify-content: center;
     font-family: Arial, Helvetica, "Helvetica Neue", sans-serif;
     font-size: calc(var(--u) * 250);
-    font-weight: 700;
+    font-weight: 400;
     line-height: 1;
     letter-spacing: calc(var(--u) * 4);
     color: #000;
     overflow: hidden;
+  }
+
+  /* 中文狀態(解鎖中 / 未上鎖)三個字,縮小字級才放得進框內 */
+  .app-area.small {
+    font-size: calc(var(--u) * 190);
+    letter-spacing: 0;
   }
 
   /* 圖片區(圖中藍框 寬371 高373,位於時間上方) */
@@ -193,7 +199,7 @@
     border: 0;
     width: 100%;
     height: calc(var(--u) * 90);
-    background: #99ff99;
+    background: var(--btn-bg, #99ff99);
     color: #000;
     font-family: inherit;
     font-size: calc(var(--u) * 38);
@@ -298,13 +304,24 @@
   tick();
 
   /* ========== 背景顏色切換:綠 → 黃 → 紅 → 綠 ========== */
-  var COLORS = ['#00ff00', '#ffff00', '#ff0000'];
+  // bg = 背景色,btn = 按鈕色(同色系的淺色)
+  var COLORS = [
+    { bg: '#00ff00', btn: '#99ff99', status: '已上鎖，可進入APP',          app: 'APP' },
+    { bg: '#ffff00', btn: '#ffff99', status: '解鎖中，尚無定位資訊...',      app: '解鎖中' },
+    { bg: '#ff0000', btn: '#ff9999', status: '未上鎖，不得進入管制區域',      app: '未上鎖' }
+  ];
+  var statusEl = document.querySelector('.lock-status');
+  var appEl = document.querySelector('.app-area');
   var colorIndex = 0;
   var content = document.getElementById('content');
   content.addEventListener('click', function (e) {
     if (e.target.closest('.btn')) return;   // 點按鈕不切換背景
     colorIndex = (colorIndex + 1) % COLORS.length;
-    content.style.background = COLORS[colorIndex];
+    content.style.background = COLORS[colorIndex].bg;
+    content.style.setProperty('--btn-bg', COLORS[colorIndex].btn);
+    statusEl.textContent = COLORS[colorIndex].status;
+    appEl.textContent = COLORS[colorIndex].app;
+    appEl.classList.toggle('small', colorIndex !== 0);
   });
 
   /* ========== 2. 偵測裝置:Android / iOS,套用對應按鈕模板 ========== */
@@ -323,8 +340,8 @@
 
   // 按鈕設定:dot = 圓圈顏色(green 綠 / red 紅),label = 按鈕文字,可自行修改
   var BUTTONS = [
-    { dot: 'green', label: '按鈕一', onClick: function () { /* TODO: 綠色按鈕動作 */ } },
-    { dot: 'red',   label: '按鈕二', onClick: function () { /* TODO: 紅色按鈕動作 */ } }
+    { dot: 'green', label: '上鎖:進入管制', onClick: function () { /* TODO: 綠色按鈕動作 */ } },
+    { dot: 'red',   label: '解鎖:離開管制', onClick: function () { /* TODO: 紅色按鈕動作 */ } }
   ];
 
   var os = detectOS();
