@@ -77,9 +77,11 @@
   .content > * { flex: 0 0 auto; }
   .big { font-family: Arial, Helvetica, "Helvetica Neue", sans-serif; line-height: 1.05; }
   .now { padding: 1vw 0; }
+  #appText { padding: 0 8vw; }
 
-  /* 按鈕區:滿版、無外距 */
-  .btns { display: flex; flex-direction: column; gap: 3vw; margin: 3vw 0 0; }
+  /* 按鈕區:置中、左右留白,不填滿 */
+  .btns { display: flex; flex-direction: column; align-items: center; gap: 3vw; margin: 3vw 0 0; }
+  .btns .btn { width: 84vw; }
 
   .btn {
     appearance: none;
@@ -102,6 +104,8 @@
     overflow: hidden;
   }
   .btn .fit { width: auto; max-width: 100%; }
+  /* 標題列「系統選單」按鈕(無功能) */
+  .hbtn { width: calc(100% - 4vw); height: 9vw; margin: 0 auto; background: #444; color: var(--text); }
   .btn .dot {
     flex: 0 0 auto;
     width: 1.3em;
@@ -151,12 +155,12 @@
 <div class="app">
   <header class="header">
     <div class="fit" data-fs="5.4" data-group="h"><span class="in"><img class="logo-small" src="logo1.png" alt=""><span id="headerTitle"></span></span></div>
-    <div class="fit" data-fs="5.4" data-group="h"><span class="in" id="menuTitle"></span></div>
+    <button type="button" class="btn hbtn" id="menuBtn"><div class="fit" data-fs="5.4" data-group="h"><span class="in" id="menuTitle"></span></div></button>
   </header>
 
   <main class="content" id="content">
     <div class="fit" data-fs="5.2" id="status"><span class="in"></span></div>
-    <div class="fit big" data-fs="34" id="appText"><span class="in"></span></div>
+    <div class="fit big" data-fs="24" id="appText"><span class="in"></span></div>
     <div class="fit now" data-fs="6.5" id="now"><span class="in">--/-- --:--:--</span></div>
 
     <div class="btns" id="buttonArea"></div>
@@ -192,10 +196,9 @@
       var el = els[i], inner = el.firstElementChild;
       var base = parseFloat(el.getAttribute('data-fs')) * window.innerWidth / 100;
       el.style.fontSize = base + 'px';
-      var cs = getComputedStyle(el.parentElement.classList.contains('btn') ? el.parentElement : el);
-      var pad = el.parentElement.classList.contains('btn')
-        ? parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) : 0;
-      var max = (el.parentElement.classList.contains('btn') ? el.parentElement.clientWidth : el.clientWidth) - pad;
+      var box = el.parentElement.classList.contains('btn') ? el.parentElement : el;
+      var cs = getComputedStyle(box);
+      var max = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
       var w = inner.getBoundingClientRect().width;
       var fs = (max > 0 && w > max) ? base * max / w * 0.97 : base;
       el.__fs = fs;
@@ -267,12 +270,8 @@
   ];
   var os = detectOS(), area = $('buttonArea'), labels = [];
 
-  BUTTONS.forEach(function (cfg) {
-    var btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'btn ' + os;
-    btn.innerHTML = '<div class="fit" data-fs="5.6"><span class="in"><span class="dot ' + cfg.dot + '"></span><span class="label"></span></span></div>';
-    labels.push(btn.querySelector('.label'));
+  function feel(btn, onClick) {
+    btn.classList.add(os);
     btn.addEventListener('click', function (e) {
       if (os === 'android') {
         var r = btn.getBoundingClientRect(), size = Math.max(r.width, r.height) * 2;
@@ -284,8 +283,18 @@
         btn.appendChild(rp);
         setTimeout(function () { rp.remove(); }, 550);
       }
-      cfg.onClick && cfg.onClick();
+      onClick && onClick();
     });
+  }
+  feel($('menuBtn'), null);   // 系統選單:無功能按鈕
+
+  BUTTONS.forEach(function (cfg) {
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn';
+    btn.innerHTML = '<div class="fit" data-fs="5.6"><span class="in"><span class="dot ' + cfg.dot + '"></span><span class="label"></span></span></div>';
+    labels.push(btn.querySelector('.label'));
+    feel(btn, cfg.onClick);
     area.appendChild(btn);
   });
 
