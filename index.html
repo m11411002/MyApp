@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>系統選單</title>
+<style>
+  /* 設計稿基準寬度 720px:1u = 螢幕寬度 / 720,所以任何手機寬度都能等比例 1:1 還原 */
+  :root {
+    --u: calc(100vw / 720);
+    --status-bg: #000000;   /* 頂部狀態列 */
+    --header-bg: #222222;   /* 標題列 */
+    --header-line: #333333; /* 標題列上緣細線 */
+    --content-bg: #00ff00;  /* 內容區 */
+    --text: #ffffff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    height: 100%;
+    overflow: hidden;
+    background: #000;
+    font-family: -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Heiti TC", sans-serif;
+    -webkit-text-size-adjust: 100%;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .app {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    background: #000;
+  }
+
+  /* 頂部黑色狀態列(原圖 42px) */
+  .status-bar {
+    flex: 0 0 auto;
+    height: max(calc(var(--u) * 42), env(safe-area-inset-top));
+    background: var(--status-bg);
+  }
+
+  /* 標題列(原圖 90px,字體約 32px,靠右) */
+  .header {
+    flex: 0 0 auto;
+    height: calc(var(--u) * 90);
+    background: var(--header-bg);
+    border-top: calc(var(--u) * 2) solid var(--header-line);
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: calc(var(--u) * 17);
+  }
+  .header h1 {
+    font-size: calc(var(--u) * 33);
+    font-weight: 400;
+    color: var(--text);
+    line-height: 1;
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+
+  /* 綠色內容區(滿版) */
+  .content {
+    flex: 1 1 auto;
+    background: var(--content-bg);
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* 紅色區:標題列左側(x23 y52 寬518 高75) */
+  .header { position: relative; }
+  .header-left {
+    position: absolute;
+    left: calc(var(--u) * 10);
+    top: calc(var(--u) * 8);
+    width: calc(var(--u) * 518);
+    height: calc(var(--u) * 75);
+    display: flex;
+    align-items: center;
+    gap: calc(var(--u) * 14);
+    padding-left: calc(var(--u) * 6);
+    font-size: calc(var(--u) * 34);
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  .header-left .logo-small {
+    height: calc(var(--u) * 64);
+    width: auto;
+    flex: 0 0 auto;
+    display: block;
+    pointer-events: none;
+  }
+
+  /* 藍色區:狀態提示(x88 y143 寬496 高43) */
+  .content { position: relative; }
+  .lock-status {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    top: calc(var(--u) * 10);
+    width: calc(var(--u) * 496);
+    height: calc(var(--u) * 43);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: calc(var(--u) * 28);
+    color: #000;
+    white-space: nowrap;
+  }
+
+  /* 黃色區:APP 區塊(x56 y229 寬612 高191) */
+  .app-area {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    top: calc(var(--u) * 96);
+    width: calc(var(--u) * 612);
+    height: calc(var(--u) * 191);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: Arial, Helvetica, "Helvetica Neue", sans-serif;
+    font-size: calc(var(--u) * 250);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: calc(var(--u) * 4);
+    color: #000;
+    overflow: hidden;
+  }
+
+  /* 圖片區(圖中藍框 寬371 高373,位於時間上方) */
+  .logo-area {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: calc(var(--u) * 55);
+    width: calc(var(--u) * 371);
+    height: calc(var(--u) * 373);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+  .logo-area img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+
+  /* 時間區(圖中下方框):西元-月-日 時:分:秒 */
+  .datetime {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: calc(var(--u) * 3);
+    width: calc(var(--u) * 568);
+    height: calc(var(--u) * 50);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: calc(var(--u) * 34);
+    font-variant-numeric: tabular-nums;
+    color: #000;
+    white-space: nowrap;
+  }
+
+  /* 按鈕區(圖中藍框 x35 y390 寬656 高358) */
+  .button-area {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    top: calc(var(--u) * 390);
+    width: calc(var(--u) * 656);
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--u) * 40);
+  }
+
+  /* 共用:淺綠底按鈕 + 左側圓圈 */
+  .btn {
+    appearance: none;
+    -webkit-appearance: none;
+    border: 0;
+    width: 100%;
+    height: calc(var(--u) * 90);
+    background: #99ff99;
+    color: #000;
+    font-family: inherit;
+    font-size: calc(var(--u) * 38);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: calc(var(--u) * 28);
+    padding: 0 calc(var(--u) * 40);
+    text-align: center;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+  }
+  .btn .dot {
+    flex: 0 0 auto;
+    width: calc(var(--u) * 50);
+    height: calc(var(--u) * 50);
+    border-radius: 50%;
+    border: calc(var(--u) * 3) solid #000;
+  }
+  .btn .dot.green { background: #00dd00; }
+  .btn .dot.red   { background: #ff0000; }
+
+  /* Android 模板:無圓角、無陰影,點擊有波紋 */
+  .btn.android {
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .btn.android .ripple {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, .18);
+    transform: scale(0);
+    animation: ripple .5s ease-out forwards;
+    pointer-events: none;
+  }
+  @keyframes ripple { to { transform: scale(1); opacity: 0; } }
+
+  /* iOS 模板:無圓角、無陰影,按下變半透明 */
+  .btn.ios {
+    border-radius: 0;
+    box-shadow: none;
+    transition: opacity .12s;
+  }
+  .btn.ios:active { opacity: .55; }
+
+  /* 底部黑邊(原圖 10px) */
+  .bottom-bar {
+    flex: 0 0 auto;
+    height: max(calc(var(--u) * 10), env(safe-area-inset-bottom));
+    background: #000;
+  }
+
+  /* 只給手機使用:寬螢幕(電腦/平板)顯示提示 */
+  .desktop-notice { display: none; }
+  @media (min-width: 821px) and (hover: hover) and (pointer: fine) {
+    .app { display: none; }
+    .desktop-notice {
+      position: fixed; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: #111; color: #fff; font-size: 20px; text-align: center; padding: 24px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="status-bar"></div>
+  <header class="header">
+    <div class="header-left"><img class="logo-small" src="logo1.png" alt="">模板樣式App</div>
+    <h1>系統選單</h1>
+  </header>
+  <main class="content" id="content">
+    <div class="lock-status">已上鎖，可進入APP</div>
+    <div class="app-area">APP</div>
+
+    <div class="button-area" id="buttonArea"></div>
+    <div class="logo-area"><img src="logo1.png" alt=""></div>
+    <div class="datetime" id="datetime">----/--/-- --:--:--</div>
+  </main>
+  <div class="bottom-bar"></div>
+</div>
+
+<div class="desktop-notice">此頁面僅支援手機瀏覽,請使用手機開啟。</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ========== 1. 即時時間:西元-月-日 時:分:秒,每秒自動更新 ========== */
+  var timeEl = document.getElementById('datetime');
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+  function tick() {
+    var d = new Date();
+    timeEl.textContent =
+      d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' +
+      pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+    // 對齊下一個整秒再更新,秒數不會跳格
+    setTimeout(tick, 1000 - (Date.now() % 1000) + 5);
+  }
+  tick();
+
+  /* ========== 背景顏色切換:綠 → 黃 → 紅 → 綠 ========== */
+  var COLORS = ['#00ff00', '#ffff00', '#ff0000'];
+  var colorIndex = 0;
+  var content = document.getElementById('content');
+  content.addEventListener('click', function (e) {
+    if (e.target.closest('.btn')) return;   // 點按鈕不切換背景
+    colorIndex = (colorIndex + 1) % COLORS.length;
+    content.style.background = COLORS[colorIndex];
+  });
+
+  /* ========== 2. 偵測裝置:Android / iOS,套用對應按鈕模板 ========== */
+  function detectOS() {
+    // 測試用:網址加 ?os=ios 或 ?os=android 可強制指定
+    var q = /[?&]os=(ios|android)/i.exec(location.search);
+    if (q) return q[1].toLowerCase();
+
+    var ua = navigator.userAgent || '';
+    if (/Android/i.test(ua)) return 'android';
+    if (/iPhone|iPad|iPod/i.test(ua)) return 'ios';
+    // iPadOS 13+ 會偽裝成 Mac
+    if (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) return 'ios';
+    return 'android'; // 其他(例如電腦測試)預設用 Android 模板
+  }
+
+  // 按鈕設定:dot = 圓圈顏色(green 綠 / red 紅),label = 按鈕文字,可自行修改
+  var BUTTONS = [
+    { dot: 'green', label: '按鈕一', onClick: function () { /* TODO: 綠色按鈕動作 */ } },
+    { dot: 'red',   label: '按鈕二', onClick: function () { /* TODO: 紅色按鈕動作 */ } }
+  ];
+
+  var os = detectOS();
+  var area = document.getElementById('buttonArea');
+  area.setAttribute('data-os', os);
+
+  BUTTONS.forEach(function (cfg) {
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn ' + os;                       // android 或 ios 模板
+    btn.innerHTML = '<span class="dot ' + cfg.dot + '"></span><span class="label"></span>';
+    btn.querySelector('.label').textContent = cfg.label;
+
+    btn.addEventListener('click', function (e) {
+      if (os === 'android') {                          // Android 模板:點擊波紋
+        var r = btn.getBoundingClientRect();
+        var size = Math.max(r.width, r.height) * 2;
+        var rp = document.createElement('span');
+        rp.className = 'ripple';
+        rp.style.width = rp.style.height = size + 'px';
+        rp.style.left = (e.clientX - r.left - size / 2) + 'px';
+        rp.style.top  = (e.clientY - r.top  - size / 2) + 'px';
+        btn.appendChild(rp);
+        setTimeout(function () { rp.remove(); }, 550);
+      }
+      cfg.onClick && cfg.onClick();
+    });
+
+    area.appendChild(btn);
+  });
+})();
+</script>
+
+</body>
+</html>
