@@ -92,6 +92,7 @@
     white-space: nowrap;
   }
 
+  .header-left .t { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .header-left .logo-small {
     height: calc(var(--u) * 64);
     width: auto;
@@ -135,12 +136,6 @@
     letter-spacing: calc(var(--u) * 4);
     color: #000;
     overflow: hidden;
-  }
-
-  /* 中文狀態(解鎖中 / 未上鎖)三個字,縮小字級才放得進框內 */
-  .app-area.small {
-    font-size: calc(var(--u) * 190);
-    letter-spacing: 0;
   }
 
   /* 圖片區(圖中藍框 寬371 高373,位於時間上方) */
@@ -270,12 +265,12 @@
 <div class="app">
   <div class="status-bar"></div>
   <header class="header">
-    <div class="header-left"><img class="logo-small" src="logo1.png" alt="">模板樣式App</div>
-    <h1>系統選單</h1>
+    <div class="header-left"><img class="logo-small" src="logo1.png" alt=""><span class="t">模板樣式App</span></div>
+    <h1 id="menuTitle">系統選單</h1>
   </header>
   <main class="content" id="content">
-    <div class="lock-status">已上鎖，可進入APP</div>
-    <div class="app-area">APP</div>
+    <div class="lock-status"><span class="t">已上鎖，可進入APP</span></div>
+    <div class="app-area"><span class="t">APP</span></div>
 
     <div class="button-area" id="buttonArea"></div>
     <div class="logo-area"><img src="logo1.png" alt=""></div>
@@ -286,6 +281,7 @@
 
 <div class="desktop-notice">此頁面僅支援手機瀏覽,請使用手機開啟。</div>
 
+<script src="config.js"></script>
 <script>
 (function () {
   'use strict';
@@ -303,26 +299,59 @@
   }
   tick();
 
+  /* ========== 文字設定(預設 + texts.json + 本機編輯,見 config.js;編輯請到 /編輯) ========== */
+  var T = AppText.current();
+
   /* ========== 背景顏色切換:綠 → 黃 → 紅 → 綠 ========== */
-  // bg = 背景色,btn = 按鈕色(同色系的淺色)
-  var COLORS = [
-    { bg: '#00ff00', btn: '#99ff99', status: '已上鎖，可進入APP',          app: 'APP' },
-    { bg: '#ffff00', btn: '#ffff99', status: '解鎖中，尚無定位資訊...',      app: '解鎖中' },
-    { bg: '#ff0000', btn: '#ff9999', status: '未上鎖，不得進入管制區域',      app: '未上鎖' }
+  // bg = 背景色,btn = 按鈕色(同色系的淺色),status / app = 對應 config.js 的文字欄位
+  var STATES = [
+    { bg: '#00ff00', btn: '#99ff99', status: 'greenStatus',  app: 'greenApp' },
+    { bg: '#ffff00', btn: '#ffff99', status: 'yellowStatus', app: 'yellowApp' },
+    { bg: '#ff0000', btn: '#ff9999', status: 'redStatus',    app: 'redApp' }
   ];
   var statusEl = document.querySelector('.lock-status');
   var appEl = document.querySelector('.app-area');
+  var headerTextEl = document.querySelector('.header-left .t');
+  var menuTitleEl = document.getElementById('menuTitle');
+  var noticeEl = document.querySelector('.desktop-notice');
   var colorIndex = 0;
   var content = document.getElementById('content');
+
   content.addEventListener('click', function (e) {
     if (e.target.closest('.btn')) return;   // 點按鈕不切換背景
-    colorIndex = (colorIndex + 1) % COLORS.length;
-    content.style.background = COLORS[colorIndex].bg;
-    content.style.setProperty('--btn-bg', COLORS[colorIndex].btn);
-    statusEl.textContent = COLORS[colorIndex].status;
-    appEl.textContent = COLORS[colorIndex].app;
-    appEl.classList.toggle('small', colorIndex !== 0);
+    colorIndex = (colorIndex + 1) % STATES.length;
+    content.style.background = STATES[colorIndex].bg;
+    content.style.setProperty('--btn-bg', STATES[colorIndex].btn);
+    render();
   });
+
+  // 文字太長時自動縮小字級,確保不超出框(baseU = 設計稿基準字級)
+  function fit(el, baseU) {
+    var span = el.firstElementChild;
+    if (!span) return;
+    var fs = baseU * (window.innerWidth / 720);
+    el.style.fontSize = fs + 'px';
+    var max = el.clientWidth;
+    var w = span.getBoundingClientRect().width;
+    if (max > 0 && w > max) el.style.fontSize = (fs * max / w * 0.97) + 'px';
+  }
+
+  var btnLabels = [];   // 按鈕文字元素,於下方建立按鈕後填入
+
+  function render() {
+    var st = STATES[colorIndex];
+    headerTextEl.textContent = T.headerTitle;
+    menuTitleEl.textContent = T.menuTitle;
+    document.title = T.menuTitle;
+    noticeEl.textContent = T.desktopNotice;
+    statusEl.firstElementChild.textContent = T[st.status];
+    appEl.firstElementChild.textContent = T[st.app];
+    if (btnLabels[0]) btnLabels[0].textContent = T.btn1;
+    if (btnLabels[1]) btnLabels[1].textContent = T.btn2;
+    fit(statusEl, 33);
+    fit(appEl, 250);
+  }
+  window.addEventListener('resize', render);
 
   /* ========== 2. 偵測裝置:Android / iOS,套用對應按鈕模板 ========== */
   function detectOS() {
@@ -338,10 +367,10 @@
     return 'android'; // 其他(例如電腦測試)預設用 Android 模板
   }
 
-  // 按鈕設定:dot = 圓圈顏色(green 綠 / red 紅),label = 按鈕文字,可自行修改
+  // 按鈕設定:dot = 圓圈顏色(green 綠 / red 紅);文字在 config.js(btn1 / btn2)
   var BUTTONS = [
-    { dot: 'green', label: '上鎖:進入管制', onClick: function () { /* TODO: 綠色按鈕動作 */ } },
-    { dot: 'red',   label: '解鎖:離開管制', onClick: function () { /* TODO: 紅色按鈕動作 */ } }
+    { dot: 'green', onClick: function () { /* TODO: 綠色按鈕動作 */ } },
+    { dot: 'red',   onClick: function () { /* TODO: 紅色按鈕動作 */ } }
   ];
 
   var os = detectOS();
@@ -353,7 +382,7 @@
     btn.type = 'button';
     btn.className = 'btn ' + os;                       // android 或 ios 模板
     btn.innerHTML = '<span class="dot ' + cfg.dot + '"></span><span class="label"></span>';
-    btn.querySelector('.label').textContent = cfg.label;
+    btnLabels.push(btn.querySelector('.label'));
 
     btn.addEventListener('click', function (e) {
       if (os === 'android') {                          // Android 模板:點擊波紋
@@ -372,6 +401,11 @@
 
     area.appendChild(btn);
   });
+
+  /* ========== 先畫一次,再讀取已發布的 texts.json 後更新 ========== */
+  render();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(render);
+  AppText.load('', function (merged) { T = merged; render(); });
 })();
 </script>
 
