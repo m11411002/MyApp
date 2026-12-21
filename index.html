@@ -5,7 +5,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="20261221-2">
+<meta name="app-version" content="20261221-3">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#222222">
 <meta name="mobile-web-app-capable" content="yes">
@@ -81,7 +81,7 @@
   .content > * { flex: 0 0 auto; }
   .big { font-family: Arial, Helvetica, "Helvetica Neue", sans-serif; line-height: 1.05; }
   .now { padding: 1vw 0; }
-  #appText { padding: 0 8vw; }
+  #appText { padding: 0 8vw; margin-top: 4vw; }
 
   /* 按鈕區:置中、左右留白,不填滿 */
   .btns { display: flex; flex-direction: column; align-items: center; gap: 3vw; margin: 3vw 0 0; }
@@ -109,7 +109,7 @@
   }
   .btn .fit { width: auto; max-width: 100%; }
   /* 標題列「系統選單」按鈕(無功能) */
-  .hbtn { width: calc(100% - 4vw); height: 9vw; margin: 0 auto; background: #444; color: var(--text); }
+  .hbtn { width: 100%; height: 9vw; margin: 0; padding: 0 3vw 0 0; justify-content: flex-end; background: transparent; color: var(--text); }
   .btn .dot {
     flex: 0 0 auto;
     width: 1.3em;
@@ -136,8 +136,8 @@
   .btn.ios:active { opacity: .55; }
 
   /* 圖片區(藍框位置):吃掉剩餘空間,圖片等比縮放 */
-  .pic { flex: 1 1 0; min-height: 0; position: relative; margin: 2vw 0; pointer-events: none; }
-  .pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
+  .pic { flex: 1 1 0; min-height: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; padding: 10vw 0 14vw; pointer-events: none; }
+  .pic img { width: 74vw; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
 
   /* 資訊區(黃框位置) */
   .info { padding-bottom: 1vw; }
