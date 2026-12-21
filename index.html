@@ -5,7 +5,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="20261221-11">
+<meta name="app-version" content="20261221-12">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#222222">
 <link rel="manifest" href="manifest.json">
@@ -211,6 +211,14 @@
   .edit input { display: block; width: 100%; padding: 2.8vw 2.5vw; border: 1px solid #ccc; border-radius: 0; box-shadow: none; outline: none; background: #fafafa; color: #111; text-align: left; font-family: inherit; font-size: 16px; -webkit-appearance: none; appearance: none; user-select: text; -webkit-user-select: text; }
   .edit input:focus { border-color: #222; background: #fff; }
   .e-reset { display: block; width: calc(100% - 8vw); margin: 6vw 4vw 0; padding: 3.2vw 3vw; background: #fff; color: #c00; border: 1px solid #c00; font-size: 16px; }
+
+  .e-io { display: flex; gap: 3vw; margin: 3vw 4vw 0; }
+  .e-io .e-btn { flex: 1; padding: 3.2vw 3vw; background: #fff; color: #111; border: 1px solid #888; font-size: 16px; }
+  .e-paste { display: none; margin: 3vw 4vw 0; }
+  .e-paste.on { display: block; }
+  .e-paste textarea { display: block; width: 100%; height: 32vw; padding: 2.5vw; border: 1px solid #ccc; border-radius: 0; background: #fafafa; color: #111; font-family: inherit; font-size: 16px; box-sizing: border-box; user-select: text; -webkit-user-select: text; -webkit-appearance: none; appearance: none; }
+  .e-paste .e-btn { margin-top: 2vw; width: 100%; padding: 3vw; background: #fff; color: #111; border: 1px solid #888; font-size: 16px; }
+  .e-msg { margin: 2vw 4vw 0; font-size: 13px; color: #666; min-height: 1.4em; }
 
   .desktop-notice { display: none; }
   @media (min-width: 821px) and (hover: hover) and (pointer: fine) {
@@ -557,6 +565,7 @@
 
     function radio(pn, list, cur, onPick) {
       var btns = {};
+      var setter = function (v) { for (var k in btns) btns[k].classList.toggle('on', k === v); };
       list.forEach(function (o) {
         var b = mk('button', 'e-btn e-opt' + (cur === o[0] ? ' on' : ''), o[1]);
         b.type = 'button';
@@ -566,14 +575,16 @@
         });
         btns[o[0]] = b; pn.appendChild(b);
       });
+      return setter;
     }
+    var setStyleUI = function () {}, setStartUI = function () {};
 
     section('風格樣式', function (pn) {
-      radio(pn, [['auto', '自動偵測'], ['ios', '強制 iOS 風格'], ['android', '強制安卓風格']], editStyle,
+      setStyleUI = radio(pn, [['auto', '自動偵測'], ['ios', '強制 iOS 風格'], ['android', '強制安卓風格']], editStyle,
         function (v) { editStyle = v; refreshIv(); });
     });
     section('預設開啟頁', function (pn) {
-      radio(pn, [['green', '綠色頁'], ['red', '紅色頁']], editStart, function (v) { editStart = v; });
+      setStartUI = radio(pn, [['green', '綠色頁'], ['red', '紅色頁']], editStart, function (v) { editStart = v; });
       pn.appendChild(mk('div', 'e-tip', '下次開啟網頁時生效'));
     });
     section('通用文字', function (pn) { fields(pn, COMMON); });
@@ -612,6 +623,78 @@
       closeEditor(true);
     });
     body.appendChild(reset);
+
+    // 匯出 / 匯入:所有編輯參數 <-> 剪貼簿文字(JSON)
+    var msg = mk('div', 'e-msg');
+    function say(t) { msg.textContent = t; }
+    function collect() {
+      var texts = {};
+      for (var k in editInputs) texts[k] = editInputs[k].value;
+      return JSON.stringify({ myapp: 1, style: editStyle, start: editStart, texts: texts }, null, 1);
+    }
+    function copyText(txt) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(txt);
+      }
+      return Promise.reject();
+    }
+    function legacyCopy(txt) {
+      var ta = document.createElement('textarea');
+      ta.value = txt; ta.style.cssText = 'position:fixed;left:0;top:0;opacity:0;';
+      document.body.appendChild(ta); ta.focus(); ta.select();
+      try { ta.setSelectionRange(0, txt.length); } catch (e) {}
+      var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+      ta.remove(); return ok;
+    }
+    function applyImport(txt) {
+      var o;
+      try { o = JSON.parse(txt); } catch (e) { return false; }
+      if (!o || typeof o !== 'object' || !o.texts || typeof o.texts !== 'object') return false;
+      if (o.style === 'auto' || o.style === 'ios' || o.style === 'android') { editStyle = o.style; setStyleUI(editStyle); refreshIv(); }
+      if (o.start === 'green' || o.start === 'red') { editStart = o.start; setStartUI(editStart); }
+      for (var k in editInputs) {
+        if (typeof o.texts[k] === 'string') {
+          editInputs[k].value = o.texts[k];
+          editInputs[k].dispatchEvent(new Event('input'));   // 更新時間格式預覽
+        }
+      }
+      return true;
+    }
+
+    var io = mk('div', 'e-io');
+    var exp = mk('button', 'e-btn', '匯出'); exp.type = 'button';
+    var imp = mk('button', 'e-btn', '匯入'); imp.type = 'button';
+    io.appendChild(exp); io.appendChild(imp);
+    body.appendChild(io);
+
+    var paste = mk('div', 'e-paste');
+    var pta = document.createElement('textarea');
+    pta.placeholder = '貼上匯出的文字';
+    pta.setAttribute('autocomplete', 'off'); pta.setAttribute('autocorrect', 'off'); pta.setAttribute('autocapitalize', 'off');
+    var pok = mk('button', 'e-btn', '套用'); pok.type = 'button';
+    paste.appendChild(pta); paste.appendChild(pok);
+    body.appendChild(paste);
+    body.appendChild(msg);
+
+    exp.addEventListener('click', function () {
+      var txt = collect();
+      copyText(txt).then(function () { say('已複製所有參數到剪貼簿'); }, function () {
+        say(legacyCopy(txt) ? '已複製所有參數到剪貼簿' : '複製失敗,請改用手動複製');
+      });
+    });
+    function manual() { paste.classList.add('on'); pta.value = ''; pta.focus(); say('請貼上匯出的文字後按「套用」'); }
+    imp.addEventListener('click', function () {
+      paste.classList.remove('on');
+      if (navigator.clipboard && navigator.clipboard.readText) {
+        navigator.clipboard.readText().then(function (t) {
+          if (applyImport(t)) say('已匯入,確認後請按「儲存」'); else manual();
+        }, manual);
+      } else manual();
+    });
+    pok.addEventListener('click', function () {
+      if (applyImport(pta.value)) { paste.classList.remove('on'); say('已匯入,確認後請按「儲存」'); }
+      else say('格式不正確,無法匯入');
+    });
 
     cancel.addEventListener('click', function () { closeEditor(false); });
     save.addEventListener('click', function () {
