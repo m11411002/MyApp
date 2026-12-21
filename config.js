@@ -11,6 +11,8 @@ window.APP_TEXT = {
   redStatus:    '未上鎖，不得進入管制區域',
   redApp:       '未上鎖',
 
+  iosVer:       '',   // iOS 風格時顯示的版本(空白 = 自動偵測)
+
   btn1: '上鎖:進入管制模式',
   btn2: '解鎖:離開管制模式',
 

@@ -5,7 +5,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="20261221-9">
+<meta name="app-version" content="20261221-10">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#222222">
 <link rel="manifest" href="manifest.json">
@@ -294,9 +294,10 @@
       var o = JSON.parse(localStorage.getItem(SKEY) || '{}');
       return {
         style: (o.style === 'ios' || o.style === 'android') ? o.style : 'auto',
+        start: (o.start === 'red') ? 'red' : 'green',
         texts: (o.texts && typeof o.texts === 'object') ? o.texts : {}
       };
-    } catch (e) { return { style: 'auto', texts: {} }; }
+    } catch (e) { return { style: 'auto', start: 'green', texts: {} }; }
   }
   function writeSettings(o) { try { localStorage.setItem(SKEY, JSON.stringify(o)); } catch (e) {} }
   var S = readSettings();
@@ -356,7 +357,7 @@
     { bg: '#ffff00', btn: '#ffff99', greet: '#ff0000', status: 'yellowStatus', app: 'yellowApp', img: 'logo1.png' },
     { bg: '#ff0000', btn: '#ff9999', greet: '#990000', status: 'redStatus',    app: 'redApp',    img: 'logo1.png' }
   ];
-  var idx = 0, content = $('content');
+  var idx = (S.start === 'red') ? 2 : 0, content = $('content');   // 預設開啟頁
 
   function render() {
     var st = STATES[idx];
@@ -432,7 +433,7 @@
       b.classList.remove('android', 'ios');
       b.classList.add(os);
     });
-    $('iosVer').firstElementChild.textContent = (os === 'ios') ? 'IOS:' + iosVersion() : '';
+    $('iosVer').firstElementChild.textContent = (os === 'ios') ? 'IOS:' + (T.iosVer || iosVersion()) : '';
   }
 
   function iosVersion() {
@@ -482,7 +483,10 @@
     ['greenImgId', '圖片:Google 雲端硬碟 ID', '貼上檔案 ID(或分享連結)', '檔案需設為「知道連結的任何人」可檢視']
   ];
 
-  var editEl = null, editStyle = 'auto', editInputs = {}, resetArmed = false;
+  var YELLOW = [['yellowStatus', '上方小字'], ['yellowApp', '大字']];
+  var RED = [['redStatus', '上方小字'], ['redApp', '大字']];
+
+  var editStart = 'green', editEl = null, editStyle = 'auto', editInputs = {}, resetArmed = false;
 
   function mk(tag, cls, txt) {
     var e = document.createElement(tag);
@@ -494,7 +498,7 @@
   function buildEditor() {
     if (editEl) editEl.remove();
     editInputs = {}; resetArmed = false;
-    editStyle = S.style;
+    editStyle = S.style; editStart = S.start;
     editEl = mk('div', 'edit');
 
     var bar = mk('div', 'e-bar');
@@ -530,26 +534,46 @@
       });
     }
 
-    section('風格樣式', function (pn) {
-      var optBtns = {};
-      [['auto', '自動偵測'], ['ios', '強制 iOS 風格'], ['android', '強制安卓風格']].forEach(function (o) {
-        var b = mk('button', 'e-btn e-opt' + (editStyle === o[0] ? ' on' : ''), o[1]);
+    var refreshIv = function () {};   // 綠色頁的 iOS 版本欄位,只有選 iOS 風格才顯示
+
+    function radio(pn, list, cur, onPick) {
+      var btns = {};
+      list.forEach(function (o) {
+        var b = mk('button', 'e-btn e-opt' + (cur === o[0] ? ' on' : ''), o[1]);
         b.type = 'button';
         b.addEventListener('click', function () {
-          editStyle = o[0];
-          for (var k in optBtns) optBtns[k].classList.toggle('on', k === o[0]);
+          for (var k in btns) btns[k].classList.toggle('on', k === o[0]);
+          onPick(o[0]);
         });
-        optBtns[o[0]] = b; pn.appendChild(b);
+        btns[o[0]] = b; pn.appendChild(b);
       });
+    }
+
+    section('風格樣式', function (pn) {
+      radio(pn, [['auto', '自動偵測'], ['ios', '強制 iOS 風格'], ['android', '強制安卓風格']], editStyle,
+        function (v) { editStyle = v; refreshIv(); });
+    });
+    section('預設開啟頁', function (pn) {
+      radio(pn, [['green', '綠色頁'], ['red', '紅色頁']], editStart, function (v) { editStart = v; });
+      pn.appendChild(mk('div', 'e-tip', '下次開啟網頁時生效'));
     });
     section('通用文字', function (pn) { fields(pn, COMMON); });
-    section('綠色頁', function (pn) { fields(pn, GREEN); });
+    section('綠色頁', function (pn) {
+      fields(pn, GREEN);
+      var wrap = mk('div');
+      fields(wrap, [['iosVer', 'iOS 版本(顯示為 IOS:xx.x.x)', 'xx.x.x(空白 = 自動偵測)']]);
+      pn.appendChild(wrap);
+      refreshIv = function () { wrap.style.display = (editStyle === 'ios') ? 'block' : 'none'; };
+      refreshIv();
+    });
+    section('黃色頁', function (pn) { fields(pn, YELLOW); });
+    section('紅色頁', function (pn) { fields(pn, RED); });
     editEl.appendChild(body);
 
     var reset = mk('button', 'e-btn e-reset', '還原預設'); reset.type = 'button';
     reset.addEventListener('click', function () {
       if (!resetArmed) { resetArmed = true; reset.textContent = '再點一次確認還原'; return; }
-      S = { style: 'auto', texts: {} };
+      S = { style: 'auto', start: 'green', texts: {} };
       writeSettings(S);
       closeEditor(true);
     });
@@ -562,7 +586,7 @@
         var v = editInputs[k].value.trim();
         if (v !== '' && v !== DEFAULT_T[k]) texts[k] = v;   // 空白或跟預設相同就不存
       }
-      S = { style: editStyle, texts: texts };
+      S = { style: editStyle, start: editStart, texts: texts };
       writeSettings(S);
       closeEditor(true);
     });
