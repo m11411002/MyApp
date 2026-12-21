@@ -2,6 +2,10 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="app-version" content="20261221-2">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#222222">
 <meta name="mobile-web-app-capable" content="yes">
@@ -154,7 +158,7 @@
 
 <div class="app">
   <header class="header">
-    <div class="fit" data-fs="5.4" data-group="h"><span class="in"><img class="logo-small" src="logo1.png" alt=""><span id="headerTitle"></span></span></div>
+    <div class="fit" data-fs="5.4" data-group="h"><span class="in"><img class="logo-small" data-src="logo1.png" alt=""><span id="headerTitle"></span></span></div>
     <button type="button" class="btn hbtn" id="menuBtn"><div class="fit" data-fs="5.4" data-group="h"><span class="in" id="menuTitle"></span></div></button>
   </header>
 
@@ -165,7 +169,7 @@
 
     <div class="btns" id="buttonArea"></div>
 
-    <div class="pic"><img src="logo1.png" alt=""></div>
+    <div class="pic"><img data-src="logo1.png" alt=""></div>
 
     <div class="info">
       <div class="fit" data-fs="5" id="lockTime"><span class="in"></span></div>
@@ -177,11 +181,43 @@
 
 <div class="desktop-notice" id="notice"></div>
 
-<script src="config.js"></script>
+<script>
+/* 即時更新:版本號不同就自動重新載入;config.js、圖片都帶版本號避免吃到舊快取 */
+(function () {
+  var meta = document.querySelector('meta[name="app-version"]');
+  var V = meta ? meta.content : '0';
+  window.APP_VER = V;
+  document.write('<script src="config.js?v=' + V + '"><\/script>');
+
+  function check() {
+    fetch(location.pathname + '?_=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.text(); })
+      .then(function (t) {
+        var m = /<meta name="app-version" content="([^"]+)"/.exec(t);
+        if (!m || m[1] === V) return;
+        try {
+          if (sessionStorage.getItem('appReload') === m[1]) return;   // 防止無限重載
+          sessionStorage.setItem('appReload', m[1]);
+        } catch (e) {}
+        var q = location.search.replace(/[?&]v=[^&]*/g, '').replace(/^&/, '?');
+        location.replace(location.pathname + (q ? q + '&' : '?') + 'v=' + m[1]);
+      })
+      .catch(function () {});
+  }
+  check();
+  setInterval(check, 30000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
+  window.addEventListener('pageshow', check);
+  window.addEventListener('online', check);
+})();
+</script>
 <script>
 (function () {
   'use strict';
   var T = window.APP_TEXT;
+  Array.prototype.forEach.call(document.querySelectorAll('img[data-src]'), function (im) {
+    im.src = im.getAttribute('data-src') + '?v=' + window.APP_VER;
+  });
   function $(id) { return document.getElementById(id); }
   function pad(n) { return n < 10 ? '0' + n : '' + n; }
   function stamp(d) {   // 月/日 時:分:秒
