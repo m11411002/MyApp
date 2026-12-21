@@ -5,7 +5,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="20261221-13">
+<meta name="app-version" content="20261221-14">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#222222">
 <link rel="manifest" href="manifest.json">
@@ -152,9 +152,8 @@
   .btn .dot.green { background: #00dd00; }
   .btn .dot.red   { background: #ff0000; }
 
-  /* Android:Material 風格 — 小圓角 + 陰影,點擊波紋 */
-  .btns .btn.android { border-radius: 1.2vw; box-shadow: 0 1px 3px rgba(0,0,0,.4), 0 1px 2px rgba(0,0,0,.3); }
-  .btns .btn.android:active { box-shadow: 0 3px 6px rgba(0,0,0,.35); }
+  /* Android:Material 風格 — 小圓角,點擊波紋(無陰影) */
+  .btns .btn.android { border-radius: 1.2vw; box-shadow: none; }
   /* iOS:大圓角、無陰影 */
   .btns .btn.ios { border-radius: 3.6vw; box-shadow: none; }
 
