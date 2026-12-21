@@ -5,7 +5,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="20261221-6">
+<meta name="app-version" content="20261221-7">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#222222">
 <link rel="manifest" href="manifest.json">
@@ -73,6 +73,32 @@
   }
   .header .hl { text-align: left; }
   .header .hl .in { justify-content: flex-start; }
+  /* iOS 專用:隱藏系統選單、標題置中、左側三條線按鈕、右上角 iOS 版本 */
+  .hamb, .verline { display: none; }
+  .app.is-ios .header { grid-template-columns: 12vw 1fr 12vw; }
+  .app.is-ios #menuBtn { display: none; }
+  .app.is-ios .header .hl { text-align: center; }
+  .app.is-ios .header .hl .in { justify-content: center; }
+  .app.is-ios .hamb {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 1.2vw;
+    width: 12vw;
+    height: 9vw;
+    padding: 0 0 0 3vw;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    outline: none;
+    background: transparent;
+    cursor: pointer;
+    transition: opacity .12s;
+  }
+  .app.is-ios .hamb:active { opacity: .55; }
+  .hamb span { display: block; width: 6vw; height: .8vw; background: #fff; }
+  .app.is-ios .verline { display: block; padding: 1vw 2vw 0 0; text-align: right; }
   .header .logo-small { height: 1.5em; width: auto; display: block; pointer-events: none; }
 
   .content {
@@ -163,11 +189,13 @@
 
 <div class="app">
   <header class="header">
+    <button type="button" class="hamb" id="hambBtn" aria-label="menu"><span></span><span></span><span></span></button>
     <div class="fit hl" data-fs="5.4" data-group="h"><span class="in"><span id="headerTitle"></span></span></div>
     <button type="button" class="btn hbtn" id="menuBtn"><div class="fit" data-fs="5.4" data-group="h"><span class="in" id="menuTitle"></span></div></button>
   </header>
 
   <main class="content" id="content">
+    <div class="fit verline" data-fs="4" id="iosVer"><span class="in"></span></div>
     <div class="fit" data-fs="5.2" id="status"><span class="in"></span></div>
     <div class="fit big" data-fs="24" id="appText"><span class="in"></span></div>
     <div class="fit now" data-fs="6.5" id="now"><span class="in">--/-- --:--:--</span></div>
@@ -290,6 +318,7 @@
       pic.src = st.img + '?v=' + window.APP_VER;
     }
     showLock();
+    $('lockTime').style.visibility = (idx === 2) ? 'hidden' : 'visible';   // 紅色頁不顯示上鎖時間
     fitAll();
   }
 
@@ -322,7 +351,14 @@
     { dot: 'green', onClick: lock },
     { dot: 'red',   onClick: unlock }
   ];
+  function iosVersion() {
+    var m = /OS (\d+)[_.](\d+)(?:[_.](\d+))?/.exec(navigator.userAgent || '');
+    return m ? m[1] + '.' + m[2] + '.' + (m[3] || '0') : '--';
+  }
+
   var os = detectOS(), area = $('buttonArea'), labels = [];
+  document.querySelector('.app').classList.add('is-' + os);
+  if (os === 'ios') $('iosVer').firstElementChild.textContent = 'IOS:' + iosVersion();
 
   function feel(btn, onClick) {
     btn.classList.add(os);
