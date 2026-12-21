@@ -10,8 +10,8 @@ window.APP_TEXT = {
   redStatus:    '未上鎖，不得進入管制區域',
   redApp:       '未上鎖',
 
-  btn1: '按鈕一',
-  btn2: '按鈕二',
+  btn1: '上鎖:進入管制模式',
+  btn2: '解鎖:離開管制模式',
 
   lockTimeLabel: '上鎖時間：',
   profile:       '設定檔：Vun(null)',

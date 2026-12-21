@@ -5,7 +5,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="20261221-4">
+<meta name="app-version" content="20261221-5">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#222222">
 <link rel="manifest" href="manifest.json">
@@ -161,7 +161,7 @@
 
 <div class="app">
   <header class="header">
-    <div class="fit" data-fs="5.4" data-group="h"><span class="in"><img class="logo-small" data-src="logo1.png" alt=""><span id="headerTitle"></span></span></div>
+    <div class="fit" data-fs="5.4" data-group="h"><span class="in"><span id="headerTitle"></span></span></div>
     <button type="button" class="btn hbtn" id="menuBtn"><div class="fit" data-fs="5.4" data-group="h"><span class="in" id="menuTitle"></span></div></button>
   </header>
 
@@ -172,7 +172,7 @@
 
     <div class="btns" id="buttonArea"></div>
 
-    <div class="pic"><img data-src="logo1.png" alt=""></div>
+    <div class="pic"><img id="pic" alt=""></div>
 
     <div class="info">
       <div class="fit" data-fs="5" id="lockTime"><span class="in"></span></div>
@@ -190,6 +190,9 @@
   var meta = document.querySelector('meta[name="app-version"]');
   var V = meta ? meta.content : '0';
   window.APP_VER = V;
+  var ic = document.createElement('link');   // 網頁標籤圖示:logo1
+  ic.rel = 'icon'; ic.type = 'image/png'; ic.href = 'logo1.png?v=' + V;
+  document.head.appendChild(ic);
   document.write('<script src="config.js?v=' + V + '"><\/script>');
 
   function check() {
@@ -218,9 +221,6 @@
 (function () {
   'use strict';
   var T = window.APP_TEXT;
-  Array.prototype.forEach.call(document.querySelectorAll('img[data-src]'), function (im) {
-    im.src = im.getAttribute('data-src') + '?v=' + window.APP_VER;
-  });
   function $(id) { return document.getElementById(id); }
   function pad(n) { return n < 10 ? '0' + n : '' + n; }
   function stamp(d) {   // 月/日 時:分:秒
@@ -258,11 +258,11 @@
     setTimeout(tick, 1000 - (Date.now() % 1000) + 5);
   }
 
-  /* ===== 背景切換:綠(已上鎖) → 黃 → 紅 ===== */
+  /* ===== 三個頁面:綠(已上鎖) / 黃(解鎖中) / 紅(未上鎖),只能用按鈕切換 ===== */
   var STATES = [
-    { bg: '#00ff00', btn: '#99ff99', greet: '#ff0000', status: 'greenStatus',  app: 'greenApp'  },
-    { bg: '#ffff00', btn: '#ffff99', greet: '#ff0000', status: 'yellowStatus', app: 'yellowApp' },
-    { bg: '#ff0000', btn: '#ff9999', greet: '#990000', status: 'redStatus',    app: 'redApp'    }
+    { bg: '#00ff00', btn: '#99ff99', greet: '#ff0000', status: 'greenStatus',  app: 'greenApp',  img: 'logo2.png' },
+    { bg: '#ffff00', btn: '#ffff99', greet: '#ff0000', status: 'yellowStatus', app: 'yellowApp', img: 'logo1.png' },
+    { bg: '#ff0000', btn: '#ff9999', greet: '#990000', status: 'redStatus',    app: 'redApp',    img: 'logo1.png' }
   ];
   var idx = 0, content = $('content');
 
@@ -281,16 +281,29 @@
     $('greeting').firstElementChild.textContent = T.greeting;
     labels[0].textContent = T.btn1;
     labels[1].textContent = T.btn2;
+    var pic = $('pic');
+    if (pic.getAttribute('data-cur') !== st.img) {
+      pic.setAttribute('data-cur', st.img);
+      pic.onerror = function () { pic.onerror = null; pic.src = 'logo1.png?v=' + window.APP_VER; };   // logo2.png 還沒上傳時用 logo1
+      pic.src = st.img + '?v=' + window.APP_VER;
+    }
     showLock();
     fitAll();
   }
 
-  content.addEventListener('click', function (e) {
-    if (e.target.closest('.btn')) return;
-    idx = (idx + 1) % STATES.length;
-    if (idx === 0) lockedAt = new Date();   // 回到「已上鎖」時更新上鎖時間
+  var toRed = null;
+  function lock() {                      // 上鎖:進入管制模式 → 綠色頁
+    clearTimeout(toRed); toRed = null;
+    idx = 0;
+    lockedAt = new Date();
     render();
-  });
+  }
+  function unlock() {                    // 解鎖:離開管制模式 → 黃色頁,5 秒後 → 紅色頁
+    if (toRed || idx === 2) return;
+    idx = 1;
+    render();
+    toRed = setTimeout(function () { toRed = null; idx = 2; render(); }, 5000);
+  }
 
   /* ===== 偵測 Android / iOS,套用對應按鈕樣式 ===== */
   function detectOS() {
@@ -304,8 +317,8 @@
   }
 
   var BUTTONS = [
-    { dot: 'green', onClick: function () { /* TODO: 按鈕一動作 */ } },
-    { dot: 'red',   onClick: function () { /* TODO: 按鈕二動作 */ } }
+    { dot: 'green', onClick: lock },
+    { dot: 'red',   onClick: unlock }
   ];
   var os = detectOS(), area = $('buttonArea'), labels = [];
 
