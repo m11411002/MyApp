@@ -5,7 +5,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="20261221-8">
+<meta name="app-version" content="20261221-9">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#222222">
 <link rel="manifest" href="manifest.json">
@@ -176,27 +176,40 @@
 
   #greeting { padding: 1vw 0; -webkit-touch-callout: none; }
 
-  /* 編輯模式 */
+  /* 編輯模式(介面靠左) */
   .edit {
     position: fixed; inset: 0; z-index: 50;
     display: none; flex-direction: column;
-    background: #f2f2f2; color: #111;
+    background: #f2f2f2; color: #111; text-align: left;
     padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   }
   .edit.on { display: flex; }
-  .e-bar { flex: 0 0 auto; display: grid; grid-template-columns: 1fr 2fr 1fr; align-items: center; background: #222; color: #fff; height: max(48px, 12vw); }
-  .e-bar .t { text-align: center; font-size: max(17px, 4.6vw); white-space: nowrap; }
-  .e-btn { appearance: none; -webkit-appearance: none; border: 0; border-radius: 0; box-shadow: none; outline: none; background: transparent; color: inherit; font-family: inherit; cursor: pointer; text-align: center; white-space: nowrap; }
-  .e-bar .e-btn { height: 100%; font-size: max(16px, 4.2vw); }
+  .e-bar { flex: 0 0 auto; display: flex; align-items: center; background: #222; color: #fff; height: max(48px, 12vw); padding-left: 4vw; }
+  .e-bar .t { flex: 1 1 auto; font-size: max(17px, 4.6vw); white-space: nowrap; text-align: left; }
+  .e-btn { appearance: none; -webkit-appearance: none; border: 0; border-radius: 0; box-shadow: none; outline: none; background: transparent; color: inherit; font-family: inherit; cursor: pointer; white-space: nowrap; text-align: left; }
   .e-btn:active { opacity: .55; }
-  .e-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0 4vw 6vw; }
-  .e-h { margin-top: 5vw; padding: 2.2vw 0; background: #ddd; text-align: center; font-weight: 600; font-size: 16px; white-space: nowrap; }
-  .e-opts { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 2vw; margin-top: 3vw; }
-  .e-opt { padding: 3vw 0; border: 1px solid #888; background: #fff; color: #111; font-size: 16px; }
-  .e-opt.on { background: #222; color: #fff; border-color: #222; }
-  .e-lab { display: block; margin: 3.5vw 0 1vw; text-align: center; font-size: 14px; color: #555; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .edit input { display: block; width: 100%; padding: 2.8vw 2vw; border: 1px solid #aaa; border-radius: 0; box-shadow: none; outline: none; background: #fff; color: #111; text-align: center; font-family: inherit; font-size: 16px; -webkit-appearance: none; appearance: none; user-select: text; -webkit-user-select: text; }
-  .e-reset { display: block; width: 100%; margin-top: 7vw; padding: 3.2vw 0; background: #fff; color: #c00; border: 1px solid #c00; font-size: 16px; }
+  .e-bar .e-btn { height: 100%; padding: 0 4vw; font-size: max(16px, 4.2vw); }
+  .e-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 3vw 0 8vw; }
+
+  .e-sec { background: #fff; border-bottom: 1px solid #ddd; }
+  .e-sec:first-child { border-top: 1px solid #ddd; }
+  .e-hd { width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 4.2vw 4vw; font-size: 17px; font-weight: 600; color: #111; }
+  .e-hd::after { content: '+'; font-size: 22px; font-weight: 400; color: #777; }
+  .e-sec.open .e-hd::after { content: '\2212'; }
+  .e-pn { display: none; padding: 0 4vw 5vw; }
+  .e-sec.open .e-pn { display: block; }
+
+  .e-opt { display: block; width: 100%; padding: 3.4vw 0; font-size: 16px; color: #111; border-top: 1px solid #eee; }
+  .e-opt:first-child { border-top: 0; }
+  .e-opt::before { content: '\25CB'; margin-right: 2.5vw; color: #888; }
+  .e-opt.on { font-weight: 600; }
+  .e-opt.on::before { content: '\25CF'; color: #222; }
+
+  .e-lab { display: block; margin: 3.5vw 0 1vw; font-size: 13px; color: #666; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; }
+  .e-tip { margin-top: 1.2vw; font-size: 12px; color: #888; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .edit input { display: block; width: 100%; padding: 2.8vw 2.5vw; border: 1px solid #ccc; border-radius: 0; box-shadow: none; outline: none; background: #fafafa; color: #111; text-align: left; font-family: inherit; font-size: 16px; -webkit-appearance: none; appearance: none; user-select: text; -webkit-user-select: text; }
+  .edit input:focus { border-color: #222; background: #fff; }
+  .e-reset { display: block; width: calc(100% - 8vw); margin: 6vw 4vw 0; padding: 3.2vw 3vw; background: #fff; color: #c00; border: 1px solid #c00; font-size: 16px; }
 
   .desktop-notice { display: none; }
   @media (min-width: 821px) and (hover: hover) and (pointer: fine) {
@@ -287,6 +300,13 @@
   }
   function writeSettings(o) { try { localStorage.setItem(SKEY, JSON.stringify(o)); } catch (e) {} }
   var S = readSettings();
+  function driveId(v) {                 // 接受純 ID 或 Google 雲端硬碟分享連結
+    v = (v || '').trim();
+    if (!v) return '';
+    var m = /\/d\/([\w-]+)/.exec(v) || /[?&]id=([\w-]+)/.exec(v);
+    if (m) return m[1];
+    return /^[\w-]+$/.test(v) ? v : '';
+  }
   function buildT() {
     var t = {};
     for (var k in DEFAULT_T) t[k] = (typeof S.texts[k] === 'string' && S.texts[k] !== '') ? S.texts[k] : DEFAULT_T[k];
@@ -353,11 +373,16 @@
     $('greeting').firstElementChild.textContent = T.greeting;
     labels[0].textContent = T.btn1;
     labels[1].textContent = T.btn2;
-    var pic = $('pic');
-    if (pic.getAttribute('data-cur') !== st.img) {
-      pic.setAttribute('data-cur', st.img);
-      pic.onerror = function () { pic.onerror = null; pic.src = 'logo1.png?v=' + window.APP_VER; };   // logo2.png 還沒上傳時用 logo1
-      pic.src = st.img + '?v=' + window.APP_VER;
+    var pic = $('pic'), V = window.APP_VER, cands = [];
+    var gid = (idx === 0) ? driveId(T.greenImgId) : '';   // 綠色頁可用 Google 雲端硬碟圖片
+    if (gid) cands.push('https://drive.google.com/thumbnail?id=' + encodeURIComponent(gid) + '&sz=w1000');
+    cands.push(st.img + '?v=' + V);                       // 失敗時依序退回 logo2 → logo1
+    if (st.img !== 'logo1.png') cands.push('logo1.png?v=' + V);
+    if (pic.getAttribute('data-cur') !== cands[0]) {
+      pic.setAttribute('data-cur', cands[0]);
+      var ci = 0;
+      pic.onerror = function () { ci++; if (ci < cands.length) pic.src = cands[ci]; else pic.onerror = null; };
+      pic.src = cands[0];
     }
     showLock();
     $('lockTime').style.visibility = (idx === 2) ? 'hidden' : 'visible';   // 紅色頁不顯示上鎖時間
@@ -452,7 +477,10 @@
     ['greeting', '紅色文字(長按進入編輯)'], ['lockTimeLabel', '上鎖時間前綴'],
     ['btn1', '按鈕一文字'], ['btn2', '按鈕二文字']
   ];
-  var GREEN = [['greenStatus', '已上鎖提示文字'], ['greenApp', '大字(APP)']];
+  var GREEN = [
+    ['greenStatus', '已上鎖提示文字'], ['greenApp', '大字(APP)'],
+    ['greenImgId', '圖片:Google 雲端硬碟 ID', '貼上檔案 ID(或分享連結)', '檔案需設為「知道連結的任何人」可檢視']
+  ];
 
   var editEl = null, editStyle = 'auto', editInputs = {}, resetArmed = false;
 
@@ -472,36 +500,51 @@
     var bar = mk('div', 'e-bar');
     var cancel = mk('button', 'e-btn', '取消'); cancel.type = 'button';
     var save = mk('button', 'e-btn', '儲存'); save.type = 'button';
-    bar.appendChild(cancel); bar.appendChild(mk('div', 't', '編輯模式')); bar.appendChild(save);
+    bar.appendChild(mk('div', 't', '編輯模式')); bar.appendChild(cancel); bar.appendChild(save);
     editEl.appendChild(bar);
 
-    var body = mk('div', 'e-body');
+    var body = mk('div', 'e-body'), secs = [];
 
-    body.appendChild(mk('div', 'e-h', '風格樣式'));
-    var opts = mk('div', 'e-opts'), optBtns = {};
-    [['auto', '自動偵測'], ['ios', 'iOS 風格'], ['android', '安卓風格']].forEach(function (o) {
-      var b = mk('button', 'e-btn e-opt' + (editStyle === o[0] ? ' on' : ''), o[1]);
-      b.type = 'button';
-      b.addEventListener('click', function () {
-        editStyle = o[0];
-        for (var k in optBtns) optBtns[k].classList.toggle('on', k === o[0]);
+    // 三大分類收合:一次只展開一個
+    function section(title, fill) {
+      var sec = mk('div', 'e-sec');
+      var hd = mk('button', 'e-btn e-hd', title); hd.type = 'button';
+      var pn = mk('div', 'e-pn');
+      fill(pn);
+      hd.addEventListener('click', function () {
+        var willOpen = !sec.classList.contains('open');
+        secs.forEach(function (x) { x.classList.remove('open'); });
+        if (willOpen) sec.classList.add('open');
       });
-      optBtns[o[0]] = b; opts.appendChild(b);
-    });
-    body.appendChild(opts);
+      sec.appendChild(hd); sec.appendChild(pn); body.appendChild(sec); secs.push(sec);
+    }
 
-    function group(title, list) {
-      body.appendChild(mk('div', 'e-h', title));
+    function fields(pn, list) {
       list.forEach(function (f) {
-        body.appendChild(mk('label', 'e-lab', f[1]));
+        pn.appendChild(mk('label', 'e-lab', f[1]));
         var inp = document.createElement('input');
-        inp.type = 'text'; inp.value = T[f[0]]; inp.placeholder = DEFAULT_T[f[0]];
+        inp.type = 'text'; inp.value = T[f[0]]; inp.placeholder = f[2] || DEFAULT_T[f[0]];
         inp.setAttribute('autocomplete', 'off'); inp.setAttribute('autocorrect', 'off'); inp.setAttribute('autocapitalize', 'off');
-        editInputs[f[0]] = inp; body.appendChild(inp);
+        editInputs[f[0]] = inp; pn.appendChild(inp);
+        if (f[3]) pn.appendChild(mk('div', 'e-tip', f[3]));
       });
     }
-    group('通用文字', COMMON);
-    group('綠色頁', GREEN);
+
+    section('風格樣式', function (pn) {
+      var optBtns = {};
+      [['auto', '自動偵測'], ['ios', '強制 iOS 風格'], ['android', '強制安卓風格']].forEach(function (o) {
+        var b = mk('button', 'e-btn e-opt' + (editStyle === o[0] ? ' on' : ''), o[1]);
+        b.type = 'button';
+        b.addEventListener('click', function () {
+          editStyle = o[0];
+          for (var k in optBtns) optBtns[k].classList.toggle('on', k === o[0]);
+        });
+        optBtns[o[0]] = b; pn.appendChild(b);
+      });
+    });
+    section('通用文字', function (pn) { fields(pn, COMMON); });
+    section('綠色頁', function (pn) { fields(pn, GREEN); });
+    editEl.appendChild(body);
 
     var reset = mk('button', 'e-btn e-reset', '還原預設'); reset.type = 'button';
     reset.addEventListener('click', function () {
@@ -511,7 +554,6 @@
       closeEditor(true);
     });
     body.appendChild(reset);
-    editEl.appendChild(body);
 
     cancel.addEventListener('click', function () { closeEditor(false); });
     save.addEventListener('click', function () {

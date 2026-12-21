@@ -5,6 +5,7 @@ window.APP_TEXT = {
 
   greenStatus:  '已上鎖，可進入APP',
   greenApp:     'APP',
+  greenImgId:   '',   // 綠色頁圖片:Google 雲端硬碟檔案 ID(空白 = 用 logo2.png)
   yellowStatus: '解鎖中，尚無定位資訊...',
   yellowApp:    '解鎖中',
   redStatus:    '未上鎖，不得進入管制區域',
