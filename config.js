@@ -16,6 +16,8 @@ window.APP_TEXT = {
   btn1: '上鎖:進入管制模式',
   btn2: '解鎖:離開管制模式',
 
+  timeFmt:       'MM/dd HH:mm:ss',   // 紅框目前時間格式
+  lockFmt:       'MM/dd HH:mm:ss',   // 上鎖時間格式
   lockTimeLabel: '上鎖時間：',
   profile:       '設定檔：Vun(null)',
   greeting:      '你好呀~',

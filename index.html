@@ -5,7 +5,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="20261221-10">
+<meta name="app-version" content="20261221-11">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#222222">
 <link rel="manifest" href="manifest.json">
@@ -112,6 +112,7 @@
   .content > * { flex: 0 0 auto; }
   .big { font-family: Arial, Helvetica, "Helvetica Neue", sans-serif; line-height: 1.05; }
   .now { padding: 1vw 0; }
+  .now, #lockTime { font-variant-numeric: tabular-nums; }
   #appText { padding: 0 8vw; margin-top: 4vw; }
 
   /* 按鈕區:置中、左右留白,不填滿 */
@@ -316,9 +317,25 @@
   var T = buildT();
   function $(id) { return document.getElementById(id); }
   function pad(n) { return n < 10 ? '0' + n : '' + n; }
-  function stamp(d) {   // 月/日 時:分:秒
-    return pad(d.getMonth() + 1) + '/' + pad(d.getDate()) + ' ' +
-           pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+  // 時間格式:yyyy yy MM M dd d HH H mm m ss s;[文字] 會原樣顯示;其他符號隨意(例如 ( ) - ： )
+  function stamp(d, pat) {
+    return String(pat).replace(/\[([^\]]*)\]|yyyy|yy|MM|M|dd|d|HH|H|mm|m|ss|s/g, function (m, lit) {
+      if (lit !== undefined) return lit;
+      switch (m) {
+        case 'yyyy': return '' + d.getFullYear();
+        case 'yy':   return pad(d.getFullYear() % 100);
+        case 'MM':   return pad(d.getMonth() + 1);
+        case 'M':    return '' + (d.getMonth() + 1);
+        case 'dd':   return pad(d.getDate());
+        case 'd':    return '' + d.getDate();
+        case 'HH':   return pad(d.getHours());
+        case 'H':    return '' + d.getHours();
+        case 'mm':   return pad(d.getMinutes());
+        case 'm':    return '' + d.getMinutes();
+        case 'ss':   return pad(d.getSeconds());
+        default:     return '' + d.getSeconds();
+      }
+    });
   }
 
   /* ===== 文字自動縮放:單行不換行,超出就縮小;同 data-group 的取最小字級 ===== */
@@ -345,9 +362,10 @@
 
   /* ===== 時間:紅框即時時間;黃框上鎖時間 ===== */
   var lockedAt = new Date();
-  function showLock() { $('lockTime').firstElementChild.textContent = T.lockTimeLabel + stamp(lockedAt); }
+  function showNow() { $('now').firstElementChild.textContent = stamp(new Date(), T.timeFmt); }
+  function showLock() { $('lockTime').firstElementChild.textContent = T.lockTimeLabel + stamp(lockedAt, T.lockFmt); }
   function tick() {
-    $('now').firstElementChild.textContent = stamp(new Date());
+    showNow();
     setTimeout(tick, 1000 - (Date.now() % 1000) + 5);
   }
 
@@ -385,6 +403,7 @@
       pic.onerror = function () { ci++; if (ci < cands.length) pic.src = cands[ci]; else pic.onerror = null; };
       pic.src = cands[0];
     }
+    showNow();
     showLock();
     $('lockTime').style.visibility = (idx === 2) ? 'hidden' : 'visible';   // 紅色頁不顯示上鎖時間
     fitAll();
@@ -558,6 +577,21 @@
       pn.appendChild(mk('div', 'e-tip', '下次開啟網頁時生效'));
     });
     section('通用文字', function (pn) { fields(pn, COMMON); });
+    section('時間格式', function (pn) {
+      [['timeFmt', '目前時間格式(紅框)'], ['lockFmt', '上鎖時間格式']].forEach(function (f) {
+        pn.appendChild(mk('label', 'e-lab', f[1]));
+        var inp = document.createElement('input');
+        inp.type = 'text'; inp.value = T[f[0]]; inp.placeholder = DEFAULT_T[f[0]];
+        inp.setAttribute('autocomplete', 'off'); inp.setAttribute('autocorrect', 'off'); inp.setAttribute('autocapitalize', 'off');
+        var pv = mk('div', 'e-tip');
+        function upd() { pv.textContent = '預覽:' + stamp(new Date(), inp.value.trim() || DEFAULT_T[f[0]]); }
+        inp.addEventListener('input', upd); upd();
+        editInputs[f[0]] = inp; pn.appendChild(inp); pn.appendChild(pv);
+      });
+      ['yyyy 年　MM 月　dd 日', 'HH 時　mm 分　ss 秒', '單位數字:M d H m s(不補0)', '[文字] 原樣顯示,其他符號可自由加減'].forEach(function (t, i) {
+        var d = mk('div', 'e-tip', t); if (i === 0) d.style.marginTop = '4vw'; pn.appendChild(d);
+      });
+    });
     section('綠色頁', function (pn) {
       fields(pn, GREEN);
       var wrap = mk('div');
